@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArnabX PR Sentinel — Diff & Security Analyzer</title>
+  <style>
+    body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:24px}
+    .wrap{max-width:860px;margin:auto}
+    h1{color:#38bdf8;margin-bottom:4px}
+    textarea{width:100%;height:200px;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:12px;font-family:monospace;box-sizing:border-box}
+    button{background:#2563eb;color:#fff;border:none;padding:12px 22px;border-radius:8px;font-weight:600;cursor:pointer;margin-top:12px}
+    .card{background:#1e293b;border-left:4px solid #38bdf8;padding:14px;border-radius:8px;margin-top:16px}
+    .warn{border-color:#f59e0b;color:#fcd34d}.danger{border-color:#ef4444;color:#fca5a5}.ok{border-color:#10b981;color:#6ee7b7}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🛡️ ArnabX PR Sentinel</h1>
+  <p>Paste any <code>git diff</code> or source code snippet to scan for leaked secrets, risky DOM sinks, and PR readiness.</p>
+  <textarea id="diffInput" placeholder="Paste git diff or code here..."></textarea>
+  <button onclick="scanPR()">🔍 Run Security & Diff Audit</button>
+  <div id="report"></div>
+</div>
+<script>
+function scanPR(){
+  const txt=document.getElementById('diffInput').value;
+  const rep=document.getElementById('report');
+  if(!txt.trim()){rep.innerHTML='<div class="card warn">⚠️ Paste code or git diff first.</div>';return;}
+  const rules=[
+    {re:/(gho_|ghp_|sk-[a-zA-Z0-9]{20,}|AIza[0-9A-Za-z-_]{35})/,lvl:'danger',msg:'🚨 Potential Hardcoded API Key / Token detected!'},
+    {re:/innerHTML\s*=/,lvl:'warn',msg:'⚠️ Unsafe innerHTML assignment detected (XSS risk).'},
+    {re:/eval\(|new Function\(/,lvl:'danger',msg:'🚨 Dynamic code execution (eval) detected!'},
+    {re:/console\.log\(/,lvl:'warn',msg:'ℹ️ Debug console.log statements found in diff.'}
+  ];
+  let out='';
+  rules.forEach(r=>{if(r.re.test(txt))out+=`<div class="card ${r.lvl}">${r.msg}</div>`;});
+  if(!out)out='<div class="card ok">✅ Clean Diff: No secrets, XSS sinks, or debug leaks found!</div>';
+  rep.innerHTML=out;
+}
+</script>
+</body>
+</html>
