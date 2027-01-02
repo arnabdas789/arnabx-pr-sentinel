@@ -1,0 +1,12 @@
+{
+  "repo": "arnabx-pr-sentinel",
+  "owner": "arnabdas789",
+  "pass": 1,
+  "timestamp": "2027-01-02 14:01:59 IST",
+  "files": 6,
+  "lines": 87,
+  "python_ast_nodes": 0,
+  "js_functions": 0,
+  "security_warnings": 1,
+  "merkle_seal": "DA745A31A823CF15"
+}
